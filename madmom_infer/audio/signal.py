@@ -456,7 +456,7 @@ def _load_wave_file(filename, sample_rate=None, num_channels=None,
     and does not hold. Decoded dtype does not reach the result: int32, float64
     and float32 decodes of identical content yield bit-identical beat grids
     (0.000000 ms across all beats), because the analysis normalises internally.
-    See `docs/blueprints/thoughts/2026-07-17-decode-dtype-probe.md`.
+    See the retained decode-dtype probe in the connected workspace.
 
     Deliberately NOT ported: on a `sample_rate`/`dtype` mismatch, real madmom
     raises `ValueError` here, which `load_audio_file` catches and retries via
