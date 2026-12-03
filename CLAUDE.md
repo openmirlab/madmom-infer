@@ -3,35 +3,22 @@
 <!-- shape:dev-workflow start -->
 ## Dev workflow
 
-This project is driven by the **shape / nav** skill workflow. The
-planning board lives in `docs/blueprints/`.
+Before reading or saving plans, progress, retained decisions or probes, resolve
+this Git checkout with the installed Shape workspace helper's
+`connection resolve <checkout>` command. Use the machine-local registry selected
+by `WORKSPACE_CONFIG` or `~/.config/agent-workspace/config.json`, then read the
+selected home policy and project entry. Report a missing or ambiguous binding
+before choosing a record destination. The connected workspace owns these working
+records; package code, regression fixtures and maintained documentation stay in
+this repository under their existing tracking and distribution rules.
 
-| You want to... | Verb |
-|---|---|
-| Decide what to work on next / refresh the board | `/shape:align` -> `docs/blueprints/plan.md` |
-| See the board rendered visually | `/shape:mockup` -> an on-demand board snapshot |
-| Scope a feature against the actual code | `/nav:plan` -> `docs/blueprints/plans/` |
-| Implement a small decided change | `/nav:do` |
-| Drive the in-progress board to done | `/shape:build` |
-| Behaviour-preserving structural move | `/nav:refactor` |
-| Re-sync file-top headers after restructuring | `/nav:sync` |
-| Regenerate / render the repo map | `/nav:map` -> `docs/codebase-map/index.html` |
-| Audit architecture | `/nav:audit` |
+Use Shape View to read current work, Shape Add to record a decision or task,
+Shape Tend to reconcile records, and Nav Do to implement authorized work.
+Update the original task rather than creating a second board or handoff.
 
-**Standing pointers:** plan board = `docs/blueprints/plan.md` (agent AND
-human -- a visual view renders on demand via `/shape:mockup`, never a
-standing `overview.html`) · durable why = `docs/blueprints/decisions.md`
-· grounded plans = `docs/blueprints/plans/` · pre-implementation
-architecture plan (mostly historical) = `docs/DESIGN.md`.
-
-**Communication:** converse with the user in Traditional Chinese
-(Taiwanese phrasing), plain and direct; keep code, identifiers, and
+**Communication:** converse with the user in Traditional Chinese (Taiwanese
+phrasing), plainly and directly; keep code, identifiers, documentation and
 commit messages in English.
-
-**`docs/` is local-only** (2026-09-14 policy): everything under `docs/`,
-including the blueprints planning board, stays on disk but is untracked
-and gitignored -- it is never pushed to GitHub. Keep using it exactly as
-described above; just don't expect `git status`/GitHub to show it.
 <!-- shape:dev-workflow end -->
 
 ## Scope and status
@@ -103,8 +90,8 @@ to refer to a specific chunk of already-shipped work:
   Acceptance = decoded results
   identical to the numpy backend on real music (CPU and CUDA), checked with
   `tools/compare_torch_backend.py`; speed via
-  `tools/bench_torch_backend.py`. See `docs/blueprints/decisions.md`
-  "Torch backend exists for differentiability, not only speed".
+  `tools/bench_torch_backend.py`. This backend exists for
+  differentiability, not only speed.
 - **Phase 4 — complete-port campaign** (started 2026-07-12, **DONE
   2026-07-13** -- see the "4g closure verdict" section below for the closing
   statement): port every
@@ -303,8 +290,8 @@ to refer to a specific chunk of already-shipped work:
       -- confirmed by running real madmom's own function against the
       reference venv, not merely inspecting source; **fixed in place
       2026-07-13** once this project's bug-for-bug-fidelity policy was
-      reversed, see `docs/blueprints/decisions.md`'s "Fix inherited defects
-      after migration" and the 4g audit-table row below), and
+      reversed, see "Golden-fixture testing philosophy" and the 4g audit
+      table below), and
       `SpectralOnsetProcessor.__init__` only appends `onset_method` to its
       processor chain when it had to look it up from a string -- an
       already-callable `onset_method` argument is silently NOT added to
@@ -980,8 +967,8 @@ to refer to a specific chunk of already-shipped work:
       makes (a custom `transform=` was inert, matching upstream's own
       apparent oversight). **Superseded, same day (2026-07-13)**: the
       bug-for-bug-fidelity policy was reversed (see
-      `docs/blueprints/decisions.md`'s "Fix inherited defects after
-      migration") and both defects were fixed in place instead --
+      "Golden-fixture testing philosophy" below) and both defects were fixed
+      in place instead --
       `MFCC` now inspects filtering/scaling attributes defensively
       (`getattr(..., None)`), so raw audio, a plain `Spectrogram`, and an
       already-filtered `Spectrogram` all follow the documented Mel -> log
@@ -1014,8 +1001,8 @@ to refer to a specific chunk of already-shipped work:
       2026-07-13) initially reproduced both failures exactly, pinned by
       `pytest.raises`, per this project's then-current bug-for-bug-fidelity
       policy. **Superseded, same day (2026-07-13)**: the policy was
-      reversed (see `docs/blueprints/decisions.md`'s "Fix inherited defects
-      after migration") and `process()` was fixed in place instead -- it now
+      reversed (see "Golden-fixture testing philosophy" below) and `process()`
+      was fixed in place instead -- it now
       normalizes any 2-D spectrogram-like input via `np.asarray`, composes
       the already-correct `slices()`/`masks()` helpers, and raises a clear
       `ValueError` for non-2-D input, satisfying the `Processor` contract
@@ -1139,12 +1126,12 @@ EXCLUDE (why).
 | `audio/spectrogram.py` | `SuperFluxProcessor` | PORTED (4b) | -- | onset family |
 | `audio/spectrogram.py` | `MultiBandSpectrogram`, `MultiBandSpectrogramProcessor` | PORTED (4f) -- cross-BLAS-proven exact (as part of `PatternTrackingProcessor`'s own end-to-end test) | -- | `PatternTrackingProcessor` input |
 | `audio/spectrogram.py` | `SemitoneBandpassSpectrogram` | PORTED (4d) -- own composition class, NOT a `FilteredSpectrogram` subclass; measured NOT bit-identical to real madmom across differing scipy versions (up to ~1e-5 absolute, `scipy.signal.filtfilt`/`ellip` version sensitivity, see 4d status) | -- | `CLPChromaProcessor` input; needs `audio/signal.py`'s new ffmpeg-subprocess `resample()` |
-| `audio/cepstrogram.py` | `Cepstrogram`, `CepstrogramProcessor`, `MFCC`, `MFCCProcessor` | PORTED (4g) | -- | `Cepstrogram` bit-identical to real madmom (in-process and cross-BLAS); `MFCC` bit-identical cross-BLAS, `atol=1e-5`-documented in-process drift (see 4g status) -- **fixed in place 2026-07-13** (previously reproduced a confirmed upstream bug bug-for-bug: real madmom's `MFCC` could only be constructed from an already-`FilteredSpectrogram` instance, every other input unconditionally raising `AttributeError`; see `docs/blueprints/decisions.md`'s "Fix inherited defects after migration"): `MFCC` now inspects filtering/scaling attributes defensively so raw audio, a plain `Spectrogram`, and an already-filtered `Spectrogram` all follow the Mel -> log -> DCT path correctly, and `MFCCProcessor` now forwards its stored `transform` |
+| `audio/cepstrogram.py` | `Cepstrogram`, `CepstrogramProcessor`, `MFCC`, `MFCCProcessor` | PORTED (4g) | -- | `Cepstrogram` bit-identical to real madmom (in-process and cross-BLAS); `MFCC` bit-identical cross-BLAS, `atol=1e-5`-documented in-process drift (see 4g status) -- **fixed in place 2026-07-13** (previously reproduced a confirmed upstream bug bug-for-bug: real madmom's `MFCC` could only be constructed from an already-`FilteredSpectrogram` instance, every other input unconditionally raising `AttributeError`; see "Golden-fixture testing philosophy" below): `MFCC` now inspects filtering/scaling attributes defensively so raw audio, a plain `Spectrogram`, and an already-filtered `Spectrogram` all follow the Mel -> log -> DCT path correctly, and `MFCCProcessor` now forwards its stored `transform` |
 | `audio/chroma.py` | `DeepChromaProcessor` | PORTED (4d) -- cross-BLAS-proven exact | `CHROMA_DNN` = `chroma/2016/chroma_dnn.pkl` | pickle refs confirmed: `NeuralNetwork`, `FeedForwardLayer`, `relu`/`sigmoid` -- no new layer classes needed beyond 4a's set |
 | `audio/chroma.py` | `CLPChroma`, `CLPChromaProcessor` | PORTED (4d) -- see `SemitoneBandpassSpectrogram` row re: measured (not bit-identical) cross-scipy-version precision | -- | pure DSP, no NN weights; needs `SemitoneBandpassSpectrogram` |
 | `audio/chroma.py` | `PitchClassProfile`, `HarmonicPitchClassProfile` | PORTED (4d, scope addition) | -- | classic chroma, not DNN-based; composition subclasses of `Spectrogram`, not upstream's ndarray-view hierarchy |
 | `audio/comb_filters.pyx` | `feed_forward_comb_filter`, `feed_backward_comb_filter`, `comb_filter`, `CombFilterbankProcessor` | PORTED (4c) | -- | numpy port (same playbook as `hmm.pyx`); feeds `TempoEstimationProcessor`'s comb-filter histogram mode; bit-identical, not just ULP-close -- see 4c status below |
-| `audio/hpss.py` | `HPSS`/`HarmonicPercussiveSourceSeparation` | PORTED (4g) | -- | standalone preprocessing utility, not consumed by any other processor in this project; `slices()`/`masks()` bit-identical to real madmom (in-process and cross-BLAS) -- **fixed in place 2026-07-13** (previously reproduced a confirmed upstream bug bug-for-bug: real madmom's `process()` unconditionally raised `AttributeError` or `UnboundLocalError` for EVERY call; see `docs/blueprints/decisions.md`'s "Fix inherited defects after migration"): `process()` now normalizes any 2-D spectrogram-like input via `np.asarray`, composes `slices()`/`masks()`, and raises a clear `ValueError` for non-2-D input, satisfying the `Processor` contract for every valid call |
+| `audio/hpss.py` | `HPSS`/`HarmonicPercussiveSourceSeparation` | PORTED (4g) | -- | standalone preprocessing utility, not consumed by any other processor in this project; `slices()`/`masks()` bit-identical to real madmom (in-process and cross-BLAS) -- **fixed in place 2026-07-13** (previously reproduced a confirmed upstream bug bug-for-bug: real madmom's `process()` unconditionally raised `AttributeError` or `UnboundLocalError` for EVERY call; see "Golden-fixture testing philosophy" below): `process()` now normalizes any 2-D spectrogram-like input via `np.asarray`, composes `slices()`/`masks()`, and raises a clear `ValueError` for non-2-D input, satisfying the `Processor` contract for every valid call |
 | `ml/hmm.py` | `TransitionModel`, `ObservationModel`, `DiscreteObservationModel`, `HiddenMarkovModel`/`HMM` | PORTED | -- | Phase 1 |
 | `ml/crf.py` | `ConditionalRandomField` | PORTED (4d) -- cross-BLAS-proven exact | -- | chord decoding (`CRFChordRecognitionProcessor`, `DeepChromaChordRecognitionProcessor`); added a `.load()` classmethod (not in upstream) delegating to the restricted unpickler, matching `NeuralNetwork.load` |
 | `ml/gmm.py` | `GMM`, `log_multivariate_normal_density`, `logsumexp`, `pinvh` | PORTED (4f) -- exact in recorded reference environments; float goldens now environment-guarded | -- | backs `GMMPatternTrackingObservationModel`; forward-inference only, no `fit()` (permanent scope); `GMM.__setstate__`'s legacy rename branch is load-bearing -- both target `PATTERNS_BALLROOM` files are old-format pickles |
@@ -1170,7 +1157,7 @@ EXCLUDE (why).
 | `features/beats.py` | `TCNBeatProcessor`, TCN-specific parts of `detect_beats`, `threshold_activations` | EXCLUDE | `BEATS_TCN` (not shipped) | see corrections above; `threshold_activations` itself is already ported (`features/downbeats.py`) and reused, not duplicated; **correction (4c): `detect_beats` itself is NOT TCN-specific**, see row above -- only ever excluded here because no 4c target needed it, not because it's actually TCN-only |
 | `features/tempo.py` | `TempoEstimationProcessor`, `TempoHistogramProcessor`, `ACFTempoHistogramProcessor`, `CombFilterTempoHistogramProcessor`, `DBNTempoHistogramProcessor`, `detect_tempo`, `dominant_interval`, `interval_histogram_acf`, `interval_histogram_comb`, `smooth_histogram` | PORTED (4c) | -- | comb variant needed `audio/comb_filters.py` (this wave); all offline-only (`OnlineProcessor` stays a permanent exclusion, same precedent as `DBNBeatTrackingProcessor`/`OnsetPeakPickingProcessor`) |
 | `features/tempo.py` | `TCNTempoHistogramProcessor` | EXCLUDE | -- | only consumes `TCNBeatProcessor` output, which can't exist (no shipped model) |
-| `features/onsets.py` | `SpectralOnsetProcessor`, `spectral_diff`, `spectral_flux`, `superflux`, `complex_flux`, `complex_domain`, `rectified_complex_domain`, `high_frequency_content`, `modified_kullback_leibler`, `phase_deviation`, `weighted_phase_deviation`, `normalized_weighted_phase_deviation`, `correlation_diff`, `wrap_to_pi`, `peak_picking`, `OnsetPeakPickingProcessor` | PORTED (4b) | -- | pure DSP, no NN weights; `correlation_diff` **fixed in place 2026-07-13** (previously ported bug-for-bug: real madmom itself crashes on this function under Python 3, confirmed empirically against the reference venv, pinned by a `pytest.raises(TypeError)` test rather than a golden output; see `docs/blueprints/decisions.md`'s "Fix inherited defects after migration") -- now uses explicit integer division for the correlation midpoint and is covered by golden-output tests instead; `OnsetPeakPickingProcessor` is offline-only (no `OnlineProcessor`, a stated permanent exclusion) |
+| `features/onsets.py` | `SpectralOnsetProcessor`, `spectral_diff`, `spectral_flux`, `superflux`, `complex_flux`, `complex_domain`, `rectified_complex_domain`, `high_frequency_content`, `modified_kullback_leibler`, `phase_deviation`, `weighted_phase_deviation`, `normalized_weighted_phase_deviation`, `correlation_diff`, `wrap_to_pi`, `peak_picking`, `OnsetPeakPickingProcessor` | PORTED (4b) | -- | pure DSP, no NN weights; `correlation_diff` **fixed in place 2026-07-13** (previously ported bug-for-bug: real madmom itself crashes on this function under Python 3, confirmed empirically against the reference venv, pinned by a `pytest.raises(TypeError)` test rather than a golden output; see "Golden-fixture testing philosophy" below) -- now uses explicit integer division for the correlation midpoint and is covered by golden-output tests instead; `OnsetPeakPickingProcessor` is offline-only (no `OnlineProcessor`, a stated permanent exclusion) |
 | `features/onsets.py` | `RNNOnsetProcessor` | PORTED (4b) | `ONSETS_RNN`, `ONSETS_BRNN` | pickle refs: `FeedForwardLayer`/`RecurrentLayer`/`BidirectionalLayer` -- all already PORTED (Phase 2), no new layer classes; `online=True` (`ONSETS_RNN`) IS supported (unlike `OnsetPeakPickingProcessor`'s online mode) -- it only selects different pretrained weights/frame sizes, not actual streaming; `ONSETS_BRNN_PP` has no registry entry (only loaded by the excluded `bin/SuperFluxNN` CLI script, no processor this project ports needs it) |
 | `features/onsets.py` | `CNNOnsetProcessor` | PORTED (4b, reuses 4a's conv layers) | `ONSETS_CNN` | pickle refs: `ConvolutionalLayer`,`MaxPoolLayer`,`BatchNormLayer`,`FeedForwardLayer`,`StrideLayer` (all PORTED, `StrideLayer` new in 4b) + `MelFilterbank` input (pulled forward from 4g into 4b, see `audio/filters.py` row) |
 | `features/key.py` | `CNNKeyRecognitionProcessor`, `key_prediction_to_label`, `add_axis` | PORTED (4a) | `KEY_CNN` = `key/2018/key_cnn.pkl` | pickle refs confirmed above; cross-BLAS-proven exact (`tests/test_key.py`) |
@@ -1288,10 +1275,9 @@ grasp any file from its first ~12 lines without reading the whole thing.
 validated and stable, a confirmed inherited defect is judged against this
 project's own public contract, reasonable API usage, and result
 correctness -- not against matching an upstream failure -- and is fixed in
-place rather than preserved forever. See `docs/blueprints/decisions.md`'s
-"Fix inherited defects after migration" for the full rationale and the
-first repair set (`correlation_diff`, `MFCC`, `MFCCProcessor`,
-`HPSS.process()`), all fixed in place 2026-07-13. Preserve migration
+place rather than preserved forever. The first repair set (`correlation_diff`,
+`MFCC`, `MFCCProcessor`, `HPSS.process()`) was fixed in place on 2026-07-13.
+Preserve migration
 assets users and model files depend on (import paths, public names,
 processor composition, serialized-model compatibility, numerically
 validated inference behavior); don't add a second "clean" namespace beside
@@ -1303,8 +1289,8 @@ correct behavior, not an inherited exception.
 confirmed upstream bug, the default was bug-for-bug reproduction (pinned by
 a test expecting the same failure), never a silent fix. That is what
 produced the four symbols above in their originally-broken shape; it no
-longer applies to new findings -- read the current `decisions.md` entry
-before treating any inherited failure as permanent.
+longer applies to new findings -- apply the current policy above before
+treating any inherited failure as permanent.
 
 This project follows the same pattern established by the sibling
 all-in-one-infer package's pure-Python NATTEN replacement:
@@ -1358,7 +1344,7 @@ all-in-one-infer package's pure-Python NATTEN replacement:
   bit-identical while peak RSS fell 5.05 -> 2.48 GiB; whole-pipeline wall time
   improved 59.01 -> 50.52 seconds, so describe this primarily as a memory fix
   rather than a general pipeline speedup. See
-  `docs/blueprints/thoughts/2026-09-14-viterbi-memory-probe.md`.
+  the retained 2026-09-14 Viterbi memory probe in the connected workspace.
 - Never bundle madmom's own pretrained weights (CC BY-NC-SA 4.0) -- see
   README.md's "What this project will NEVER bundle" section. This is a
   permanent policy, not a phase-gate detail to relax later. Phase 2
