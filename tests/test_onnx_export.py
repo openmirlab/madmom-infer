@@ -56,3 +56,22 @@ def test_success_promotes_the_complete_set(tmp_path):
 
     tool.staged_bundle(output, build, lambda _: True)
     assert sorted(p.name for p in output.iterdir()) == ["frontend.json", "model.onnx"]
+
+
+@pytest.mark.network
+def test_four_real_onnx_models_against_fresh_native_numpy(tmp_path, monkeypatch):
+    """Optional real checkpoint test; normal Python installs need no ONNX tools."""
+    import json
+
+    for package in ("onnx", "onnxruntime", "torch", "soundfile"):
+        pytest.importorskip(package)
+    monkeypatch.syspath_prepend(str(PATH.parent))
+    receipt = tool.export(tmp_path / "models", quick=True)
+    assert set(receipt["tasks"]) == set(tool.TASKS)
+    assert len(receipt["fixtures"]) == 6
+    for row in receipt["fixtures"]:
+        for comparison in row["tasks"].values():
+            assert comparison["max_abs"] <= 1e-4
+            assert comparison["discrete_equal"]
+    retained = json.loads((tmp_path / "models/verification.json").read_text())
+    assert retained["reference"].startswith("independently loaded unpatched")

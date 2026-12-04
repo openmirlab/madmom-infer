@@ -1560,6 +1560,7 @@ Verification commands (all tools use an explicit prepared environment):
 uv run --group onnx python tools/export_onnx.py /tmp/madmom-onnx
 uv run --group dev python -m pytest tests/test_onnx_export.py -q
 node --test js/tests/*.test.js
+uv run --group onnx --group dev python -m pytest tests/test_onnx_export.py -m network -q
 npm exec --yes --package typescript -- tsc --noEmit --strict --lib es2022,dom js/index.d.ts
 ```
 

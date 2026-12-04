@@ -103,6 +103,7 @@ from Chromium/CPU-WASM verification.
 
 ```sh
 node --test js/tests/*.test.js
+uv run --group onnx --group dev python -m pytest tests/test_onnx_export.py -m network -q
 uv run --group onnx python tools/export_onnx.py /tmp/madmom-onnx
 uv run --group dev python -m pytest tests/test_onnx_export.py -q
 ```
