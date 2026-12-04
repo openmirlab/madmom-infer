@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Verified ONNX export tooling and native browser JavaScript entries for CNN key,
+  CNN onsets, DeepChroma/CRF chords and eight-model BLSTM/DBN downbeats.
+- Source-copy JavaScript installation, declarations, lazy session reuse/disposal,
+  integrity-checked assets and explicit cancellation boundaries. Model/CRF
+  weights remain CC BY-NC-SA 4.0; Python runtime behavior is unchanged.
+
+
 ### Fixed
 
 - Pin PR and release verification to Ubuntu 24.04 so setup-python can install

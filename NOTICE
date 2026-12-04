@@ -32,3 +32,9 @@ logic itself), never the weight bytes it fetches. Anyone deploying
 model) in a commercial context is responsible for either obtaining a
 separate license from the original authors for the specific weights used,
 or supplying their own non-CC-BY-NC-SA-encumbered weights.
+
+
+The separately maintained JavaScript entry includes credited MIT DSP and a BSD
+DBN port; see js/THIRD_PARTY_NOTICES.md for those source notices. Its separate HF
+ONNX/learned-CRF artifacts mirror original model parameters under CC BY-NC-SA4.0.
+Neither Python nor JavaScript source distribution bundles these model bytes.

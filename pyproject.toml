@@ -82,6 +82,13 @@ exclude = ["docs"]
 dev = [
     "pytest>=8.3.5",
 ]
+# Export/verification tooling only; never installed by the Python runtime package.
+onnx = [
+    "onnx>=1.17.0",
+    "onnxruntime>=1.20.0",
+    "torch>=2.5.0",
+    "soundfile>=0.12.0",
+]
 
 [tool.pytest.ini_options]
 markers = [

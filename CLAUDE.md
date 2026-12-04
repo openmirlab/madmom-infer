@@ -1520,3 +1520,51 @@ guarantee.
 ## Distribution policy (2026-10-05)
 
 Install the current source from `https://github.com/openmirlab/madmom-infer`. GitHub release workflows verify and build distributions but do not upload to PyPI. Existing PyPI versions, where any exist, are historical snapshots. Update installation examples to use Git when changing this package.
+
+
+## Verified ONNX and JavaScript entry
+
+`tools/export_onnx.py` owns the four selected dynamic ONNX graphs and deterministic
+DSP/CRF assets. `tools/_onnx_models.py` is tool-only conversion code, never the
+verification reference. Export loads fresh original NumPy processors after mapping,
+checks maximum activation/probability error <=1e-4 and exact native discrete
+outputs, and promotes a complete sibling staging directory only after all gates.
+A failure leaves an existing destination intact. `--quick` is developer smoke,
+not a full publication receipt. Normal verification uses the two licensed source
+recordings at6/12/36s, silence, tail/nonintegral/quiet and300s repeat; the original
+downbeat set deliberately omits quiet. Additional supplied audio adds gates.
+
+ONNX/ORT/Torch/soundfile stay in `[dependency-groups].onnx`, outside Python runtime
+requirements. All Python runtime algorithms, default backends and checkpoint paths
+remain unchanged. Do not add training/evaluation code or ship model binaries.
+
+`js/index.js` is an independent native ESM entry for canonical mono float32
+44100Hz PCM, at least6s. The package owns frontend and native decoder math;
+caller supplies ORT and controls its WASM configuration. One factory selects key,
+onsets, chords or downbeats; sessions are lazy and reused until `dispose()`.
+Concurrent analyze/dispose rejects; failed loads permit retry; dispose permits
+reload. Abort checks surround synchronous DSP/decoding and awaited inference;
+FFT/Viterbi/DBN and an active ORT call are not preempted. No Worker/streaming or
+mobile/WebGPU claim follows from Chromium/WASM evidence.
+
+Source-copy installation and exact result vocabularies/clocks live in
+`js/README.md`; keep it paired with this status, README and changelog. Original
+model/CRF assets retain CC BY-NC-SA4.0. Model cards and integrity metadata must
+point at exact HF commits, never `main`; explicit URL overrides require SHA256.
+Do not put pickle, ONNX, learned CRF arrays, test recordings or private paths
+inside the public source tree or new distribution files.
+
+Verification commands (all tools use an explicit prepared environment):
+
+```sh
+uv run --group onnx python tools/export_onnx.py /tmp/madmom-onnx
+uv run --group dev python -m pytest tests/test_onnx_export.py -q
+node --test js/tests/*.test.js
+npm exec --yes --package typescript -- tsc --noEmit --strict --lib es2022,dom js/index.d.ts
+```
+
+The exporter downloads checksum-verified model files through the existing native
+resolver and legal example recordings only when absent from its fixture cache.
+Use `--fixture-cache` to select an offline prepared cache. The exporter is not
+installed as a runtime Python API. Publication and consumer tests must execute
+from a clean committed source snapshot and exercise the actual copied JS entry.
