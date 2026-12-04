@@ -64,3 +64,16 @@ jobs:
           assert "numba" not in sys.modules
           print("Installed wheel: public API, checkpoint data, and optional imports OK")
           PY
+
+  javascript:
+    name: JavaScript contracts and declarations
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Exercise public entry contracts
+        run: node --test js/tests/*.test.js
+      - name: Validate declarations
+        run: npm exec --yes --package typescript@7.0.2 -- tsc --noEmit --strict --lib es2022,dom js/index.d.ts

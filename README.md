@@ -22,8 +22,9 @@ modern Python / numpy / scipy versions.
 
 **madmom-infer** re-derives madmom's inference-relevant algorithms from scratch
 against current Python tooling. It is an independent reimplementation, not an
-official fork -- see [NOTICE](./NOTICE). It does not reuse or redistribute any
-of madmom's original source code; it reimplements the published algorithms.
+official fork -- see [NOTICE](./NOTICE). The Python implementation reimplements the published algorithms. The separate
+JavaScript entry reuses credited MIT DSP and a credited BSD decoder port;
+its source notices are retained in `js/THIRD_PARTY_NOTICES.md`.
 
 ---
 
@@ -776,6 +777,25 @@ runtime-only `madmom_infer.models` registry, never bundled (see
 [What this project will NEVER bundle](#what-this-project-will-never-bundle)).
 
 ---
+
+## JavaScript / browser inference
+
+A separate native ES-module entry provides the four verified model paths:
+`key`, `onsets`, `chords` (DeepChroma + CRF), and `downbeats` (eight-model
+BLSTM + native DBN). It owns audio preprocessing, ONNX inference and native
+postprocessing. Python APIs and their NumPy/Torch defaults are unchanged.
+
+**The model and learned CRF assets are CC BY-NC-SA 4.0: noncommercial use only.**
+The source-code BSD/MIT notices do not change the model license. Canonical input
+is finite mono float32 PCM at **44100 Hz**, with a verified minimum of six seconds.
+Decoding a media file, downmixing and resampling belong to the host application;
+never relabel an existing 22050 Hz buffer as 44100 Hz.
+
+See [JavaScript installation and usage](js/README.md) for source-copy installation,
+caller-provided ONNX Runtime, integrity-checked model acquisition, result meaning,
+resource reuse and cancellation boundaries. No npm registry package is required.
+Only Chromium with `onnxruntime-web@1.23.2` CPU WASM is verified; mobile, WebGPU,
+streaming and interruptible synchronous DSP/DBN are not claimed.
 
 ## What this project will NEVER bundle
 
