@@ -15,7 +15,8 @@ concurrency:
 jobs:
   tests:
     name: Python ${{ matrix.python-version }} / CPU Torch
-    runs-on: ubuntu-latest
+    # setup-python provides Python 3.9 for 24.04, not the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # setup-python provides Python 3.9 for 24.04, not the newer ubuntu-latest image.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ['3.9', '3.10', '3.11', '3.12', '3.13']
@@ -28,7 +29,8 @@ jobs:
 
   build:
     needs: [test]
-    runs-on: ubuntu-latest
+    # Keep the release build on the same supported image as its test matrix.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

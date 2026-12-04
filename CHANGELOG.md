@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pin PR and release verification to Ubuntu 24.04 so setup-python can install
+  Python 3.9, retaining the full Python 3.9–3.13 matrix and existing checks.
+
 - Torch-backed processors and the direct pipeline adapter now accept explicit
   `device="auto"`, selecting CUDA when available and CPU otherwise. Device
   validation rejects unavailable CUDA, invalid indices, and unsupported

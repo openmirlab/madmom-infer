@@ -1417,8 +1417,11 @@ a torch-installed environment with identical non-torch test counts.
 ## Device-dispatch verification
 
 `.github/workflows/tests.yml` provides PR and `main`-push CI on every claimed
-Python version, 3.9–3.13. It installs a compatible CPU Torch wheel from the
-official CPU index first, then `.[dev,torch]` without `--upgrade`, runs the
+Python version, 3.9–3.13. Both that workflow and `release-check.yml` pin
+`ubuntu-24.04`: setup-python has Python 3.9 builds for that image, but not for
+the newer `ubuntu-latest`. Preserve the matrix and verify interpreter availability
+before changing the runner image. The PR workflow installs a compatible CPU Torch
+wheel from the official CPU index first, then `.[dev,torch]` without `--upgrade`, runs the
 full offline suite (including the focused device cases), builds from sdist,
 and smoke-tests the wheel in an isolated target outside the checkout. Core
 imports and packaged checkpoint metadata are checked there too. This workflow
