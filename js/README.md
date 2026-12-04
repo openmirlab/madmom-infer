@@ -53,9 +53,10 @@ A 22050 Hz buffer needs actual resampling; changing its metadata is insufficient
 Use HTTPS or localhost for Web Crypto SHA-256 verification. The model's frontend
 and native decoder are package-owned, so consumers must not copy/reimplement them.
 
-Publication pins live in `models.js`. Before the publication commit is finalized,
-its defaults remain deliberately unavailable; tests supply explicit verified
-`assets`. The final source pin must contain immutable HF revisions and hashes.
+Publication pins live in `models.js`. Defaults download from
+[`openmirlab/madmom-onnx`](https://huggingface.co/openmirlab/madmom-onnx/tree/2a4fa648509169294a8a024cc1f21a18c4ca62d5)
+at revision `2a4fa648509169294a8a024cc1f21a18c4ca62d5`, with SHA-256 checked for every file.
+New exports receive a new revision and require a deliberate source pin update.
 A complete override supplies every required file as `{url, sha256}`; URL-only
 changes are rejected. A custom `fetch` can provide offline/cached bytes with the
 same identity checks. Assets are verified before creating an ORT session.

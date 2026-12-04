@@ -42,7 +42,7 @@ export function createMadmom({ort,task='chords',assets=MODELS[task],fetch:fetchA
   if(typeof fetchAsset!=='function')throw new TypeError('A fetch implementation is required');
   if(!Array.isArray(executionProviders)||executionProviders.length===0)throw new TypeError('executionProviders must be nonempty');
   if(!assets||FILES[task].some(name=>!assets[name]||typeof assets[name].url!=='string'||!/^([0-9a-f]{64})$/i.test(assets[name].sha256)))
-    throw new TypeError('Each required asset needs an explicit URL and SHA-256; published defaults may not yet be configured');
+    throw new TypeError('Each required asset needs an explicit URL and SHA-256');
   const descriptors=Object.fromEntries(FILES[task].map(name=>[name,{...assets[name]}]));
   let session=null,loaded=null,busy=false;
   async function verified(name,signal) {
