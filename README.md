@@ -816,7 +816,10 @@ uv run pytest -v
 ```
 
 Pull requests and pushes to `main` run `.github/workflows/tests.yml` across
-Python 3.9–3.13 with CPU Torch installed. It runs the offline suite (including
+Python 3.9–3.13 with CPU Torch installed. PR and release verification use
+`ubuntu-24.04`, which has the Python 3.9 installation builds missing from the
+newer `ubuntu-latest` image. The Python support range is unchanged.
+The PR workflow runs the offline suite (including
 device-policy tests), builds a wheel from the sdist, and checks the installed
 wheel's public API and checkpoint data outside the checkout. This workflow
 only tests and builds. `release-check.yml` separately verifies published GitHub
