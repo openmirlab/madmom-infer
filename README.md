@@ -819,7 +819,9 @@ Pull requests and pushes to `main` run `.github/workflows/tests.yml` across
 Python 3.9–3.13 with CPU Torch installed. It runs the offline suite (including
 device-policy tests), builds a wheel from the sdist, and checks the installed
 wheel's public API and checkpoint data outside the checkout. This workflow
-only tests and builds; release publishing remains in `publish.yml`.
+only tests and builds. `release-check.yml` separately verifies published GitHub
+releases or a manually selected source revision; it does not upload packages to
+PyPI. Install the maintained package from GitHub source as shown above.
 
 The default `pytest` run above is fully offline (network-marked tests
 deselected by `pyproject.toml`; this is what CI runs). To also exercise the

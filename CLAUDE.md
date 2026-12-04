@@ -1422,8 +1422,9 @@ official CPU index first, then `.[dev,torch]` without `--upgrade`, runs the
 full offline suite (including the focused device cases), builds from sdist,
 and smoke-tests the wheel in an isolated target outside the checkout. Core
 imports and packaged checkpoint metadata are checked there too. This workflow
-has read-only permissions and never publishes; `publish.yml` is the separate
-release/manual publishing workflow and must not be dispatched just to test a PR.
+has read-only permissions and never publishes. `release-check.yml` is the
+separate published-release/manual verification workflow; it tests and builds
+distributions without uploading to PyPI. Use the PR workflow for ordinary changes.
 
 Run portable device policy/import tests and the environment-guarded original
 CPU regression (no downloads; cached checkpoints required for the regression):
